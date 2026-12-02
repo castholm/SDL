@@ -3253,8 +3253,8 @@ bool SDL_SetWindowAspectRatio(SDL_Window *window, float min_aspect, float max_as
     }
 
     // Ensure that window has the correct aspect ratio
-    int w = window->last_size_pending ? window->pending.w : window->floating.w;
-    int h = window->last_size_pending ? window->pending.h : window->floating.h;
+    int w = window->last_size_pending ? window->pending.w : window->windowed.w;
+    int h = window->last_size_pending ? window->pending.h : window->windowed.h;
     return SDL_SetWindowSize(window, w, h);
 }
 
@@ -3357,8 +3357,8 @@ bool SDL_SetWindowMinimumSize(SDL_Window *window, int min_w, int min_h)
     }
 
     // Ensure that window is not smaller than minimal size
-    int w = window->last_size_pending ? window->pending.w : window->floating.w;
-    int h = window->last_size_pending ? window->pending.h : window->floating.h;
+    int w = window->last_size_pending ? window->pending.w : window->windowed.w;
+    int h = window->last_size_pending ? window->pending.h : window->windowed.h;
     return SDL_SetWindowSize(window, w, h);
 }
 
@@ -3397,8 +3397,8 @@ bool SDL_SetWindowMaximumSize(SDL_Window *window, int max_w, int max_h)
     }
 
     // Ensure that window is not larger than maximal size
-    int w = window->last_size_pending ? window->pending.w : window->floating.w;
-    int h = window->last_size_pending ? window->pending.h : window->floating.h;
+    int w = window->last_size_pending ? window->pending.w : window->windowed.w;
+    int h = window->last_size_pending ? window->pending.h : window->windowed.h;
     return SDL_SetWindowSize(window, w, h);
 }
 
@@ -4678,6 +4678,10 @@ void SDL_VideoQuit(void)
     }
 
     _this->is_quitting = true;
+
+    if (_this->VideoPreQuit) {
+        _this->VideoPreQuit(_this);
+    }
 
     // Halt event processing before doing anything else
 #if 0 // This was moved to the end to fix a memory leak
